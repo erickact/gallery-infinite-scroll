@@ -4,7 +4,7 @@ import "./index.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { NuqsAdapter } from "nuqs/adapters/react";
-import App from "./App.tsx";
+import { App } from "./App";
 
 const queryClient = new QueryClient();
 const rootElement = document.getElementById("root");
