@@ -1,0 +1,91 @@
+---
+description: Git and Conventional Commits rules for commit messages
+globs: 
+alwaysApply: true
+---
+
+# Git and Commit Conventions
+
+Follow the Conventional Commits 1.0.0 spec for all commit messages. See: [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
+
+## Header format
+
+```
+<type>(<optional-scope>)<optional-!>: <short description>
+```
+
+- Keep the header concise; prefer ≤ 72 characters.
+- Use imperative mood for the description (e.g., "add", "fix").
+
+## Allowed types
+
+- feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert
+
+## Scopes (use when meaningful)
+
+- app, api, components, features/athletes, features/brands, features/lists,
+  features/universities, athlete-profile, brands, lists, universities,
+  server, lib, hooks, utils, constants, prisma, scripts, styles, providers,
+  types, middleware, pages, public, trpc
+
+Use lowercase, kebab-case, and allow nested scopes with `/`.
+
+## Strict header regex
+
+Use this pattern to validate commit headers:
+
+```
+^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([a-z0-9\-\/]+\))?!?: [^\s].+$
+```
+
+Examples that MUST match:
+
+```
+feat(components): add Button loading state
+fix(features/athletes): handle missing instagram metrics
+refactor(server)!: remove deprecated pagination API
+docs: update README with setup steps
+revert: "feat(api): add v2 endpoints"
+```
+
+## Body
+
+- Start the body one blank line after the header.
+- Explain what and why; wrap lines at ~72 chars.
+
+## Footers
+
+- Use for metadata and references:
+  - BREAKING CHANGE: <explanation>
+  - Refs: #123
+  - Co-authored-by: Full Name <email@example.com>
+  - Reviewed-by: Full Name <email@example.com>
+
+Breaking changes MAY be indicated with `!` in the header or with a
+`BREAKING CHANGE:` footer.
+
+## Examples
+
+```
+feat(app): add roster export to CSV
+
+Add CSV export button to roster view. Uses server action for streaming
+response and handles large datasets without memory pressure.
+
+Refs: #941
+```
+
+```
+fix(features/lists): correct empty state when no athletes match filters
+
+Avoids crash when combining gender and grade filters by guarding null
+audience data and adds unit test.
+```
+
+```
+refactor(server)!: remove legacy /api/athletes v1 endpoints
+
+BREAKING CHANGE: v1 endpoints are removed in favor of /api/athletes/v2.
+Clients must update to the new response schema.
+```
+
