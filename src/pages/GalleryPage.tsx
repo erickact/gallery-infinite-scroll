@@ -3,48 +3,30 @@ import { GalleryHeader } from "../components/gallery/GalleryHeader";
 import { useState } from "react";
 import { ImageModal } from "../components/gallery/ImageModal";
 import { ImageGrid } from "../components/gallery/ImageGrid";
-
-const arrPhotos: Photo[] = [
-	{
-		id: "1",
-		url: "https://i.pinimg.com/736x/de/60/71/de60715b150004cb2f9f912690700c23.jpg",
-		title: "Photo 1",
-		author: "Author 1",
-		likes: 100,
-	},
-	{
-		id: "2",
-		url: "https://i.pinimg.com/736x/de/60/71/de60715b150004cb2f9f912690700c23.jpg",
-		title: "Photo 2",
-		author: "Author 2",
-		likes: 200,
-	},
-	{
-		id: "3",
-		url: "https://i.pinimg.com/736x/de/60/71/de60715b150004cb2f9f912690700c23.jpg",
-		title: "Photo 3",
-		author: "Author 3",
-		likes: 300,
-	},
-	{
-		id: "4",
-		url: "https://i.pinimg.com/736x/de/60/71/de60715b150004cb2f9f912690700c23.jpg",
-		title: "Photo 4",
-		author: "Author 4",
-		likes: 400,
-	},
-	{
-		id: "5",
-		url: "https://i.pinimg.com/736x/de/60/71/de60715b150004cb2f9f912690700c23.jpg",
-		title: "Photo 5",
-		author: "Author 5",
-		likes: 500,
-	},
-];
+import { useQuery } from "@tanstack/react-query";
+import { fetchRandomImages } from "../lib/unsplash/fetchRandomImages";
+import { fetchSearchImages } from "../lib/unsplash/fetchSearchImages";
 
 export function GalleryPage() {
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
+
+	const trimmedSearchQuery = searchQuery.trim();
+	const hasSearchText = trimmedSearchQuery.length > 0;
+
+	const mode = hasSearchText ? "search" : "random";
+
+	const { data, isLoading, isError } = useQuery({
+		queryKey: ["photos", mode, trimmedSearchQuery],
+		queryFn: () => {
+			if (mode === "search") {
+				return fetchSearchImages({ query: trimmedSearchQuery, page: 1, perPage: 12 });
+			}
+			return fetchRandomImages();
+		},
+	});
+	
+	const photos = data ? data.photos : [];
 
     const handlePhotoClick = (photo: Photo) => {
         setSelectedPhoto(photo);
@@ -58,7 +40,9 @@ export function GalleryPage() {
 	return (
         <>
             <GalleryHeader searchQuery={searchQuery} onSearchChange={handleSearchChange} />
-            <ImageGrid photos={arrPhotos} onPhotoClick={handlePhotoClick}/>
+			{isLoading && <div>Loading...</div>}
+			{isError && <div>Error loading photos</div>}
+            <ImageGrid photos={photos} onPhotoClick={handlePhotoClick}/>
             <ImageModal photo={selectedPhoto} onClose={() => setSelectedPhoto(null)}/>
         </>
 	);
