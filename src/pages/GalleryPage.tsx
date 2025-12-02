@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useQueryState, parseAsString } from "nuqs";
 import { GalleryHeader } from "../components/gallery/GalleryHeader";
 import { ImageGrid } from "../components/gallery/ImageGrid";
 import { ImageModal } from "../components/gallery/ImageModal";
@@ -8,8 +8,14 @@ import { fetchSearchImages } from "../lib/unsplash/fetchSearchImages";
 import type { Photo } from "../lib/unsplash/types";
 
 export function GalleryPage() {
-	const [searchQuery, setSearchQuery] = useState("");
-	const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
+	const [searchQuery, setSearchQuery] = useQueryState(
+		"q",
+		parseAsString.withDefault(""),
+	);
+	const [selectedPhotoId, setSelectedPhotoId] = useQueryState(
+		"photoId",
+		parseAsString,
+	);
 
 	const trimmedSearchQuery = searchQuery.trim();
 	const hasSearchText = trimmedSearchQuery.length > 0;
@@ -31,14 +37,17 @@ export function GalleryPage() {
 	});
 
 	const photos = data ? data.photos : [];
+	const selectedPhoto =
+		selectedPhotoId != null
+			? photos.find((photo) => photo.id === selectedPhotoId) ?? null
+			: null;
 
 	const handlePhotoClick = (photo: Photo) => {
-		setSelectedPhoto(photo);
+		setSelectedPhotoId(photo.id);
 	};
 
 	const handleSearchChange = (value: string) => {
 		setSearchQuery(value);
-		console.log(value);
 	};
 
 	return (
@@ -52,7 +61,7 @@ export function GalleryPage() {
 			<ImageGrid photos={photos} onPhotoClick={handlePhotoClick} />
 			<ImageModal
 				photo={selectedPhoto}
-				onClose={() => setSelectedPhoto(null)}
+				onClose={() => setSelectedPhotoId(null)}
 			/>
 		</div>
 	);
