@@ -20,6 +20,6 @@ createRoot(rootElement).render(
 				<App />
 			</NuqsAdapter>
 		</StrictMode>
-		<ReactQueryDevtools initialIsOpen={false} />
+		<ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-left" />
 	</QueryClientProvider>,
 );

@@ -9,7 +9,7 @@ type FetchRandomImagesResult = {
 
 export const fetchRandomImages = async (): Promise<FetchRandomImagesResult> => {
 	const UNSPLASH_BASE_URL = "https://api.unsplash.com/photos/random";
-	const count = 12;
+	const count = 6;
 	const accessKey = import.meta.env.VITE_UNSPLASH_ACCESS_KEY;
 
 	if (!accessKey) {
